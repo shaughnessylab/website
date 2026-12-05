@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>BIOL 3203 Grade Calculator | Shaughnessy Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .grade-calculator * { box-sizing: border-box; }
+    main.grade-calculator { max-width: 700px; margin: auto; padding: clamp(14px, 4vw, 30px); }
+    .grade-calculator h1 { font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.15; margin: 0 0 10px; }
+    .grade-calculator p { margin: 0 0 16px; }
+    .grade-calculator .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .grade-calculator .result { padding: 12px; border-top: 3px solid #a54413; background: #fff3ea; border-radius: 5px; }
+    .grade-calculator .result b { display: block; margin-top: 5px; font-size: 1.1rem; }
+    .grade-calculator fieldset { border: 1px solid #d6d0ca; border-radius: 8px; margin: 0 0 12px; padding: 6px 12px; min-width: 0; }
+    .grade-calculator legend { font-weight: 700; padding: 0 5px; }
+    .grade-calculator .row { display: grid; grid-template-columns: minmax(0, 1fr) 5.6rem; align-items: center; gap: 10px; padding: 6px 0; }
+    .grade-calculator .row + .row { border-top: 1px solid #eee9e5; }
+    .grade-calculator small { display: block; color: #554d47; }
+    .grade-calculator input { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid #80766f; border-radius: 5px; font: inherit; color: inherit; background: #fff; }
+    .grade-calculator input[aria-invalid="true"] { border: 2px solid #a22219; }
+    .grade-calculator button { min-height: 40px; padding: 6px 12px; border-radius: 5px; border: 1px solid #80766f; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+    .grade-calculator :focus-visible { outline: 3px solid #984015; outline-offset: 2px; }
+    .grade-calculator #error { color: #a22219; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <header>
+      <a href="index.html" class="logo-container" style="text-decoration: none;">
+        <img src="images/logo.png" alt="Lab Logo" />
+        <div class="lab-name">
+          <span>Shaughnessy</span><span>Lab</span>
+        </div>
+      </a>
+      <button class="menu-toggle" onclick="toggleMenu()">&#8801;</button>
+      <nav id="mobile-nav" class="mobile-menu">
+        <a href="index.html">Home</a>
+        <a href="people.html">People</a>
+        <a href="research.html">Research</a>
+        <a href="publications.html">Publications</a>
+        <a href="teaching.html">Teaching</a>
+        <a href="opportunities.html">Opportunities</a>
+        <a href="blog.html">Blog</a>
+      </nav>
+    </header>
+  <main class="main-content grade-calculator">
+  <h1>BIOL 3203 - Grade Calculator</h1>
+  <p id="directions">The 'Current Score' estimate on Canvas does not handle extra credit well. All students should calculate their scores using the syllabus, as described in the syllabus. To make this easier for you, I have collaborated with ChatGPT to make this Grade Calculator. You may need to enable JavaScript to use.</p>
+<p>Alternatively, you can use the 'Grade Calculator' excel file I made in the 'General Information' module on the Canvas home page, or just calculate by hand (...like I had to do when I was a student before the days of Canvas!).</p>
+  <div class="results" role="status" aria-atomic="true">
+    <div class="result">Before the final <b id="current">—</b></div>
+    <div class="result">Projected final grade <b id="projected">—</b></div>
+  </div>
+  <p id="rounding"><small>Grades are rounded to the nearest tenth. Letter grades start at 90.0 (A), 80.0 (B), 70.0 (C), and 60.0 (D).</small></p>
+  <p>Enter your average score (0–100 scale) for each category below.</p>
+  <form id="calculator" aria-describedby="directions rounding">
+    <fieldset>
+      <legend>Coursework</legend>
+      <div class="row"><label for="participation">Participation <small id="participation-note">10% weight · iClicker</small></label><input id="participation" type="number" min="0" step="any" aria-describedby="participation-note"></div>
+      <div class="row"><label for="homework">Homework Questions <small id="homework-note">20% weight · enter your average after dropping the two lowest scores</small></label><input id="homework" type="number" min="0" step="any" aria-describedby="homework-note"></div>
+      <div class="row"><label for="midterms">Midterms <small id="midterms-note">45% weight</small></label><input id="midterms" type="number" min="0" step="any" aria-describedby="midterms-note"></div>
+      <div class="row"><label for="final">Final Exam <small id="final-note">25% weight · leave blank for a pre-final estimate</small></label><input id="final" type="number" min="0" step="any" aria-describedby="final-note"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Extra credit</legend>
+      <div class="row"><label for="activities">Homework Activities <small id="activities-note">2% extra · enter your average after dropping the two lowest scores</small></label><input id="activities" type="number" min="0" step="any" aria-describedby="activities-note"></div>
+      <div class="row"><label for="corrections">Midterm Corrections <small id="corrections-note">3% extra</small></label><input id="corrections" type="number" min="0" step="any" aria-describedby="corrections-note"></div>
+      <div class="row"><label for="evaluations">Course Evaluations <small id="evaluations-note">0.5% extra (everyone has earned this)</small></label><input id="evaluations" type="number" min="0" step="any" aria-describedby="evaluations-note"></div>
+    </fieldset>
+    <p id="error" role="status" hidden>Enter a non-negative number (0-100) in each highlighted field.</p>
+    <button type="reset">Clear scores</button>
+  </form>
+</main>
+  <footer>
+      <div class="left">Department of Biology, 307 Life Sciences West, Oklahoma State University, Stillwater, OK, 74074</div>
+      <div class="right">&copy; 2025 Ciaran A. Shaughnessy</div>
+    </footer>
+  <script>
+      function toggleMenu() {
+        document.getElementById('mobile-nav').classList.toggle('active');
+      }
+    </script>
+  <script>
+  const form = document.getElementById('calculator');
+  const inputs = Array.from(form.querySelectorAll('input'));
+  const current = document.getElementById('current');
+  const projected = document.getElementById('projected');
+  const error = document.getElementById('error');
+
+  function calculate(scores) {
+    const [participation, homework, midterms, final, activities, corrections, evaluations] = scores;
+    const coursework = (participation * 10 + homework * 20 + midterms * 45) / 100;
+    const bonus = (activities * 2 + corrections * 3 + evaluations * 0.5) / 100;
+    return {
+      current: coursework / 75 * 100 + bonus,
+      projected: coursework + final * 0.25 + bonus
+    };
+  }
+
+  function formatGrade(percent) {
+    const tenths = Math.round((percent + Number.EPSILON * percent) * 10);
+    const letter = tenths >= 900 ? 'A' : tenths >= 800 ? 'B' :
+      tenths >= 700 ? 'C' : tenths >= 600 ? 'D' : 'F';
+    return (tenths / 10).toFixed(1) + '% (' + letter + ')';
+  }
+
+  function update() {
+    const invalid = inputs.map(input => {
+      const bad = !input.validity.valid;
+      if (bad) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+      return bad;
+    });
+    error.hidden = !invalid.includes(true);
+    const scores = inputs.map(input => Number(input.value));
+    const grades = calculate(scores);
+    const hasCoursework = inputs.slice(0, 3).every((input, index) =>
+      input.value !== '' && !invalid[index]);
+    const hasValidBonus = !invalid.slice(4).includes(true);
+    current.textContent = hasCoursework && hasValidBonus ? formatGrade(grades.current) : '—';
+    projected.textContent = hasCoursework && hasValidBonus && inputs[3].value !== '' && !invalid[3]
+      ? formatGrade(grades.projected) : '—';
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('reset', () => setTimeout(update, 0));
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+</script>
+</body>
+</html>
+
